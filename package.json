@@ -1,0 +1,32 @@
+{
+  "name": "dreamtales",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/samudinigunarathna/Kids-Storytelling-Web-Service-System#readme",
+  "bugs": {
+    "url": "https://github.com/samudinigunarathna/Kids-Storytelling-Web-Service-System/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samudinigunarathna/Kids-Storytelling-Web-Service-System.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^2.2.2",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.6.1",
+    "multer": "^2.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
