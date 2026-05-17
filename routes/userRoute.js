@@ -1,5 +1,5 @@
 import express from "express";
-import { create, fetch, update, deleteUser, login } from "../controllers/userController.js";
+import { create, fetch, update, deleteUser, login, forgotPassword, resetPassword } from "../controllers/userController.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const route = express.Router();
@@ -12,6 +12,10 @@ route.post("/login", login);
 route.get("/getAllUsers", authMiddleware, fetch);
 route.put("/update/:id", authMiddleware, update);
 route.delete("/delete/:id", authMiddleware, deleteUser);
+
+// Password Reset Routes
+route.post("/forgot-password", forgotPassword);
+route.post("/reset-password/:token", resetPassword);
 
 export default route;
 

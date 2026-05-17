@@ -25,6 +25,14 @@ function closeAuth() {
 }
 
 function toggleAuth(mode) {
+    const authTabs = document.querySelector('.auth-tabs');
+    const forgotForm = document.getElementById('forgotPasswordForm');
+    const resetForm = document.getElementById('resetPasswordForm');
+    
+    if (authTabs) authTabs.style.display = 'flex';
+    if (forgotForm) forgotForm.style.display = 'none';
+    if (resetForm) resetForm.style.display = 'none';
+
     if (mode === 'login') {
         loginTab.classList.add('active');
         registerTab.classList.remove('active');
@@ -36,6 +44,20 @@ function toggleAuth(mode) {
         registerForm.style.display = 'flex';
         loginForm.style.display = 'none';
     }
+}
+
+function showForgotPassword(event) {
+    event.preventDefault();
+    loginForm.style.display = 'none';
+    registerForm.style.display = 'none';
+    document.querySelector('.auth-tabs').style.display = 'none';
+    document.getElementById('forgotPasswordForm').style.display = 'flex';
+    document.getElementById('resetPasswordForm').style.display = 'none';
+}
+
+function showResetPassword() {
+    document.getElementById('forgotPasswordForm').style.display = 'none';
+    document.getElementById('resetPasswordForm').style.display = 'flex';
 }
 
 // Close modal on click outside
@@ -174,6 +196,85 @@ loginForm.addEventListener('submit', async (e) => {
         btn.disabled = false;
     }
 });
+
+const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+const resetPasswordForm = document.getElementById('resetPasswordForm');
+
+if (forgotPasswordForm) {
+    forgotPasswordForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('forgotEmailInput').value;
+        const btn = e.target.querySelector('button');
+        
+        if (!email) return alert('Please enter your email.');
+        
+        const originalText = btn.textContent;
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('/api/user/forgot-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert(data.message + (data.resetToken ? `\n\nYour Reset Token (for demo): ${data.resetToken}` : ''));
+                if (data.resetToken) {
+                    document.getElementById('resetTokenInput').value = data.resetToken;
+                }
+                showResetPassword();
+            } else {
+                alert(data.message || 'Failed to request reset token.');
+            }
+        } catch (error) {
+            alert('Network error. Please try again.');
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    });
+}
+
+if (resetPasswordForm) {
+    resetPasswordForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const token = document.getElementById('resetTokenInput').value;
+        const newPassword = document.getElementById('newPasswordInput').value;
+        const btn = e.target.querySelector('button');
+
+        if (!token || !newPassword) return alert('Please fill in all fields.');
+        if (newPassword.length < 6) return alert('Password must be at least 6 characters long.');
+
+        const originalText = btn.textContent;
+        btn.textContent = 'Updating...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`/api/user/reset-password/${token}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: newPassword })
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert('Password reset successfully! You can now login with your new password.');
+                toggleAuth('login');
+            } else {
+                alert(data.message || 'Failed to reset password.');
+            }
+        } catch (error) {
+            alert('Network error. Please try again.');
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            document.getElementById('newPasswordInput').value = '';
+        }
+    });
+}
 
 function updateAuthState(user) {
     const guestLinks = document.querySelector('.guest-links');

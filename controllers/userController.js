@@ -1,6 +1,7 @@
 //Import the user model from UserModel.js
 import user from "../models/userModel.js";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
 //For posting data into the database
 export const create = async (req, res) => {
@@ -144,5 +145,64 @@ export const login = async (req, res) => {
     } catch (error) {
         console.error("Login error:", error);
         res.status(500).json({ message: error.message || "Internal server error." });
+    }
+}
+
+// For Forgot Password
+export const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const userExist = await user.findOne({ email });
+
+        if (!userExist) {
+            return res.status(404).json({ message: "User with this email does not exist." });
+        }
+
+        // Generate reset token
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        
+        // Hash token and set to resetPasswordToken field
+        userExist.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+        userExist.resetPasswordExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+
+        await userExist.save();
+
+        res.status(200).json({ 
+            message: "Password reset token generated successfully. In a real app, an email would be sent.", 
+            resetToken 
+        });
+
+    } catch (error) {
+        console.error("Forgot password error:", error);
+        res.status(500).json({ message: "Internal server error." });
+    }
+}
+
+// For Reset Password
+export const resetPassword = async (req, res) => {
+    try {
+        // Get hashed token
+        const resetPasswordToken = crypto.createHash('sha256').update(req.params.token).digest('hex');
+
+        const userExist = await user.findOne({
+            resetPasswordToken,
+            resetPasswordExpires: { $gt: Date.now() }
+        });
+
+        if (!userExist) {
+            return res.status(400).json({ message: "Invalid or expired password reset token." });
+        }
+
+        // Set new password
+        userExist.password = req.body.password;
+        userExist.resetPasswordToken = undefined;
+        userExist.resetPasswordExpires = undefined;
+        await userExist.save();
+
+        res.status(200).json({ message: "Password has been successfully reset." });
+
+    } catch (error) {
+        console.error("Reset password error:", error);
+        res.status(500).json({ message: "Internal server error." });
     }
 }

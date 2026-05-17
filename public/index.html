@@ -165,6 +165,37 @@
                     <input type="password" placeholder="Password" required>
                 </div>
                 <button type="submit" class="btn-primary">Welcome Back!</button>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <a href="#" onclick="showForgotPassword(event)" style="color: var(--primary); font-size: 0.9rem; text-decoration: none;">Forgot Password?</a>
+                </div>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="forgotPasswordForm" class="auth-form" style="display: none;">
+                <h3 style="text-align: center; margin-bottom: 1rem; color: var(--text-main);">Reset Password</h3>
+                <p style="text-align: center; margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">Enter your email to receive a reset token.</p>
+                <div class="form-group">
+                    <input type="email" id="forgotEmailInput" placeholder="Email Address" required>
+                </div>
+                <button type="submit" class="btn-primary">Get Token</button>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <a href="#" onclick="toggleAuth('login')" style="color: var(--primary); font-size: 0.9rem; text-decoration: none;">Back to Login</a>
+                </div>
+            </form>
+
+            <!-- Reset Password Form -->
+            <form id="resetPasswordForm" class="auth-form" style="display: none;">
+                <h3 style="text-align: center; margin-bottom: 1rem; color: var(--text-main);">Set New Password</h3>
+                <div class="form-group">
+                    <input type="text" id="resetTokenInput" placeholder="Reset Token" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="newPasswordInput" placeholder="New Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Update Password</button>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <a href="#" onclick="toggleAuth('login')" style="color: var(--primary); font-size: 0.9rem; text-decoration: none;">Cancel</a>
+                </div>
             </form>
 
             <!-- Register Form -->
